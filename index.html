@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>সাগরদিঘী ইউনাইটেড ক্লাব</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    
+    <style>
+        :root { --primary-bg: #121212; --secondary-bg: #1e1e1e; --accent-gold: #d4af37; --text-main: #f5f5f5; --text-dark: #333333; --input-bg: #2a2a2a; --input-text: #ffffff; --input-border: #444; }
+        body.light-mode { --primary-bg: #f0f2f5; --secondary-bg: #ffffff; --text-main: #1c1e21; --input-bg: #ffffff; --input-text: #000000; --input-border: #ccc; }
+        body { margin: 0; padding: 0; font-family: 'Hind Siliguri', sans-serif; background-color: var(--primary-bg); color: var(--text-main); overflow-x: hidden; transition: all 0.4s ease; }
+        .hidden { display: none !important; }
+        .text-center { text-align: center; }
+        .gold-text { color: var(--accent-gold); }
+        button { background: var(--accent-gold); color: #121212; border: none; padding: 12px 25px; font-size: 16px; font-weight: bold; border-radius: 5px; cursor: pointer; transition: all 0.3s ease; font-family: 'Hind Siliguri', sans-serif; }
+        button:hover { background: #b5952f; box-shadow: 0 0 15px rgba(212, 175, 55, 0.5); }
+        input, select { width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid var(--input-border); border-radius: 4px; box-sizing: border-box; background-color: var(--input-bg); color: var(--input-text); font-family: 'Hind Siliguri', sans-serif; font-size: 16px; transition: all 0.3s ease; }
+        input:focus, select:focus { outline: none; border-color: var(--accent-gold); box-shadow: 0 0 5px rgba(212, 175, 55, 0.5); }
+        #theme-toggle { position: fixed; top: 15px; right: 15px; background: var(--secondary-bg); color: var(--accent-gold); border: 1px solid var(--accent-gold); border-radius: 50%; width: 45px; height: 45px; font-size: 20px; display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 0; }
+        
+        #welcome-section { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; padding: 20px; box-sizing: border-box; }
+        .welcome-contacts { text-align: center; margin-bottom: 30px; padding: 10px 20px; background: rgba(212, 175, 55, 0.1); border-radius: 10px; border: 1px solid var(--accent-gold); font-size: clamp(14px, 3vw, 16px); }
+        .welcome-contacts span { display: block; margin-bottom: 5px; font-weight: bold; }
+        #typewriter-text { font-size: clamp(22px, 5vw, 45px); font-weight: 700; color: var(--accent-gold); white-space: nowrap; text-shadow: 0px 4px 10px rgba(212, 175, 55, 0.3); margin-bottom: 10px; min-height: 40px; }
+        #welcome-subtext { font-size: clamp(20px, 4vw, 30px); color: var(--text-main); margin-bottom: 40px; opacity: 0; transform: translateY(20px); transition: all 1s ease; font-weight: 600; }
+        .show-welcome-sub { opacity: 1 !important; transform: translateY(0) !important; }
+        .welcome-buttons { gap: 15px; display: flex; flex-wrap: wrap; justify-content: center;}
+        .welcome-buttons button.login-btn { background: transparent; border: 2px solid var(--accent-gold); color: var(--accent-gold); }
+        .welcome-buttons button.login-btn:hover { background: var(--accent-gold); color: #121212; }
+
+        #login-section { max-width: 400px; margin: 100px auto; background: var(--secondary-bg); padding: 30px; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); box-sizing: border-box; width: 90%; }
+        #user-name-display { transition: all 0.4s ease; max-height: 100px; opacity: 1; overflow: hidden; margin-bottom: 15px; }
+        #user-name-display.hidden { max-height: 0; opacity: 0; margin-bottom: 0; }
+
+        #registration-section { max-width: 800px; margin: 40px auto; padding: 15px; }
+        .back-btn-container { margin-bottom: 15px; }
+        .back-btn-container button { background: var(--secondary-bg); color: var(--text-main); padding: 8px 15px; font-size: 14px; border: 1px solid var(--input-border); }
+        .a4-paper { background: #ffffff; color: var(--text-dark); width: 100%; max-width: 794px; margin: 0 auto; padding: 40px 30px; box-sizing: border-box; box-shadow: 0 0 20px rgba(0,0,0,0.1); position: relative; }
+        .a4-paper input { background: #fff; color: #000; border: 1px solid #999; }
+        .form-header-container { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px; }
+        .form-header-text { flex: 1; text-align: center; padding-right: 15px; }
+        .form-header-text h5 { margin: 0; font-size: 14px; font-weight: normal; }
+        .form-header-text h1 { margin: 10px 0; font-size: clamp(22px, 5vw, 32px); font-weight: 700; line-height: 1.2; }
+        .form-header-text p { margin: 0; font-size: 15px; }
+        .divider { border-bottom: 2px solid var(--text-dark); margin: 15px 0; }
+        .admission-title { background: var(--text-dark); color: white; display: inline-block; padding: 6px 25px; font-size: 18px; font-weight: bold; border-radius: 5px; margin-bottom: 20px; text-align: center; }
+        .photo-container { display: flex; flex-direction: column; align-items: flex-end; width: 120px; flex-shrink: 0;}
+        .photo-box { width: 100px; height: 120px; border: 1px solid #333; display: flex; align-items: center; justify-content: center; background: #f9f9f9; overflow: hidden; margin-bottom: 5px; }
+        .photo-box img { width: 100%; height: 100%; object-fit: cover; display: none; }
+        .photo-box span { font-size: 14px; color: #777; }
+        .photo-link-input { width: 100% !important; padding: 6px !important; font-size: 12px !important; text-align: center; margin-bottom: 0 !important;}
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .form-group label { font-weight: bold; font-size: 15px; display: block; margin-bottom: 5px;}
+        .full-width { grid-column: span 2; }
+        @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } .full-width { grid-column: span 1; } .a4-paper { padding: 20px 15px; } }
+        .rules-section { margin-top: 25px; border: 1px dashed #777; padding: 15px; }
+        .rules-section h3 { margin-top: 0; font-size: 18px; }
+        .rules-section ul { padding-left: 20px; font-size: 15px; line-height: 1.6; }
+        .declaration { margin-top: 20px; font-size: 14px; font-weight: bold; }
+        .contact-info { margin-top: 40px; display: flex; justify-content: space-between; font-size: 14px; font-weight: bold; }
+        #payment-section { background: var(--secondary-bg); padding: 25px; border-radius: 10px; margin-top: 20px; border: 1px solid var(--accent-gold); }
+        .payment-details { background: rgba(212, 175, 55, 0.1); padding: 15px; border-radius: 5px; margin-bottom: 20px; border-left: 4px solid var(--accent-gold); font-size: 15px;}
+
+        /* Modals and Overlays */
+        #custom-alert-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); display: flex; align-items: center; justify-content: center; z-index: 2000; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+        #custom-alert-modal.show { opacity: 1; pointer-events: auto; }
+        .alert-box { background: var(--secondary-bg); width: 90%; max-width: 400px; padding: 30px; border-radius: 10px; text-align: center; border-top: 4px solid var(--accent-gold); box-shadow: 0 10px 30px rgba(0,0,0,0.5); transform: translateY(-20px); transition: transform 0.3s ease; }
+        #custom-alert-modal.show .alert-box { transform: translateY(0); }
+        .alert-icon { font-size: 40px; margin-bottom: 15px; }
+        .alert-title { font-size: 22px; font-weight: bold; margin-bottom: 10px; color: var(--text-main); }
+        .alert-message { font-size: 15px; color: var(--text-main); margin-bottom: 25px; line-height: 1.5; opacity: 0.9;}
+
+        #popup-notification { position: fixed; top: -100px; left: 50%; transform: translateX(-50%); background: var(--accent-gold); color: #121212; padding: 15px 30px; border-radius: 0 0 10px 10px; font-weight: bold; box-shadow: 0 4px 15px rgba(0,0,0,0.5); transition: top 0.5s ease; z-index: 1000; width: max-content; max-width: 90%; text-align: center;}
+
+        #pending-screen, #blocked-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; padding: 20px;}
+        .pending-box { background: var(--secondary-bg); padding: 30px; border-radius: 10px; text-align: center; border: 1px solid orange; max-width: 400px; width: 100%;}
+        
+        .blocked-box { background: var(--secondary-bg); padding: 30px; border-radius: 10px; text-align: center; border: 2px solid #e74c3c; max-width: 400px; width: 100%; box-shadow: 0 5px 15px rgba(231, 76, 60, 0.3);}
+
+        #dashboard-section { padding: 15px; max-width: 1000px; margin: 0 auto; margin-top: 50px;}
+        .dashboard-banner { width: 100%; aspect-ratio: 16 / 9; background: url('https://images.unsplash.com/photo-1511886929837-354d827aae26?q=80&w=1000&auto=format&fit=crop') center/cover; border-radius: 10px; margin-bottom: 25px; box-shadow: 0 4px 15px rgba(0,0,0,0.3); display: flex; align-items: flex-end; padding: 15px; box-sizing: border-box; }
+        .dashboard-banner h2 { margin: 0; text-shadow: 2px 2px 4px #000; font-size: clamp(1.5rem, 4vw, 2.5rem); color: white;}
+        .total-users-card { background: var(--secondary-bg); padding: 20px; border-radius: 10px; text-align: center; border: 1px solid var(--accent-gold); margin-bottom: 25px; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+        .total-users-card h3 { margin: 0; font-size: 18px; color: var(--text-main); opacity: 0.8;}
+        .total-users-card h1 { margin: 10px 0 0 0; font-size: 40px; color: var(--accent-gold); }
+        .feed-container { margin-top: 20px; }
+        .post-card { background: var(--secondary-bg); padding: 20px; border-radius: 10px; margin-bottom: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); border: 1px solid #333; }
+        .post-header { display: flex; justify-content: space-between; margin-bottom: 15px; opacity: 0.7; font-size: 14px; border-bottom: 1px solid #444; padding-bottom: 10px;}
+        .post-content { font-size: 16px; line-height: 1.6; margin-bottom: 15px; white-space: pre-wrap; }
+        .post-image { width: 100%; border-radius: 5px; margin-top: 10px; display: none; }
+    </style>
+</head>
+<body>
+
+    <button id="theme-toggle" onclick="toggleTheme()">☀️</button>
+    <div id="popup-notification"></div>
+
+    <div id="custom-alert-modal">
+        <div class="alert-box">
+            <div class="alert-icon" id="alert-icon">✨</div>
+            <div class="alert-title" id="alert-title">মেসেজ</div>
+            <div class="alert-message" id="alert-message">এখানে মেসেজ দেখাবে</div>
+            <button style="width: 100%;" onclick="closeAlert()">ঠিক আছে</button>
+        </div>
+    </div>
+
+    <!-- Welcome -->
+    <div id="welcome-section">
+        <div class="welcome-contacts">
+            <span>📞 যোগাযোগের জন্য:</span>
+            তামিম সিকদার: 01339-172152 <br>
+            তামিম ইকবাল: 01794-377620
+        </div>
+        <div id="typewriter-text"></div>
+        <div id="welcome-subtext" class="hidden">স্বাগতম</div>
+        <div class="welcome-buttons">
+            <button onclick="navigate('registration-section')">রেজিস্ট্রেশন করুন</button>
+            <button class="login-btn" onclick="navigate('login-section')">লগইন</button>
+        </div>
+    </div>
+
+    <!-- Login -->
+    <div id="login-section" class="hidden">
+        <div class="back-btn-container"><button onclick="navigate('welcome-section')">← হোমে ফিরুন</button></div>
+        <h2 class="text-center gold-text">লগইন করুন</h2>
+        <p class="text-center" style="font-size: 15px; margin-bottom: 20px; opacity: 0.7;">আপনার মোবাইল নাম্বার দিন</p>
+        <input type="text" id="login-id" placeholder="মোবাইল নাম্বার">
+        
+        <div id="user-name-display" class="hidden">
+            <label id="user-status-label" style="font-size: 13px; font-weight: bold; display: block; margin-bottom: 5px;">✅ ইউজার পাওয়া গেছে:</label>
+            <input type="text" id="detected-name" readonly style="background-color: rgba(212, 175, 55, 0.1); border-color: var(--accent-gold); color: var(--accent-gold); font-weight: bold; text-align: center;">
+        </div>
+        
+        <button style="width: 100%;" onclick="handleLogin()">প্রবেশ করুন</button>
+    </div>
+
+    <!-- Registration -->
+    <div id="registration-section" class="hidden">
+        <div class="back-btn-container"><button onclick="navigate('welcome-section')">← হোমে ফিরুন</button></div>
+        <div class="a4-paper">
+            <div class="form-header-container">
+                <div class="form-header-text">
+                    <h5>বিসমিল্লাহির রহমানির রহিম</h5>
+                    <h1>সাগরদিঘী ইউনাইটেড ক্লাব</h1>
+                    <p>সাগরদিঘী প্রাইমারি স্কুল, ঘাটাইল, টাঙ্গাইল ।</p>
+                </div>
+                <div class="photo-container">
+                    <div class="photo-box">
+                        <span id="photo-placeholder">ছবি</span>
+                        <img id="photo-preview" src="" alt="Profile Photo">
+                    </div>
+                    <input type="text" id="image-url" class="photo-link-input" placeholder="ছবির লিংক দিন" oninput="loadImageUrl()">
+                </div>
+            </div>
+            <div class="divider"></div>
+            <div class="text-center"><div class="admission-title">এডমিশন ফর্ম</div></div>
+            <div class="form-grid">
+                <div class="form-group full-width"><label>১। নামঃ *</label><input type="text" id="reg-name" placeholder="আপনার পুরো নাম"></div>
+                <div class="form-group"><label>২। পিতার নামঃ *</label><input type="text" id="reg-fname" placeholder="পিতার নাম"></div>
+                <div class="form-group"><label>৩। মাতার নামঃ</label><input type="text" id="reg-mname" placeholder="মাতার নাম"></div>
+                <div class="form-group"><label>৪। মোবাইল নাম্বারঃ *</label><input type="text" id="reg-phone" placeholder="মোবাইল নাম্বার"></div>
+                <div class="form-group"><label>৫। ঠিকানা - গ্রামঃ</label><input type="text" id="reg-address" placeholder="গ্রামের নাম"></div>
+                <div class="form-group"><label>৬। রক্তের গ্রুপঃ</label><input type="text" id="reg-blood" placeholder="রক্তের গ্রুপ (যেমন: A+)"></div>
+                <div class="form-group"><label>৭। বয়সঃ</label><input type="number" id="reg-age" placeholder="বয়স"></div>
+            </div>
+            <div class="rules-section">
+                <h3>➢ নিয়মাবলীঃ</h3>
+                <ul>
+                    <li>ধূমপান নিষেধ।</li>
+                    <li>ক্লাবের যেকোন ধরনের বিশৃঙ্খলা বা অসদাচরনের জন্য এডমিশন বাতিল হতে পারে।</li>
+                    <li>নির্ধারিত সময়ের অন্তত ১৫ মিনিট আগে ক্লাবে উপস্থিত থাকতে হবে।</li>
+                    <li>ক্লাবের সকল সদস্যকে একে অপরের প্রতি সম্মানজনক আচরণ করতে হবে।</li>
+                    <li><strong>এডমিশন ফিঃ- ১৫০ টাকা</strong></li>
+                </ul>
+            </div>
+            <div class="declaration">★ আমি অঙ্গীকার করিলাম যে, উপরের সকল তথ্য সত্য আমি এবং আমার ক্লাবের সকল নিয়মাবলী মেনে চলবো।</div>
+            <div class="contact-info">
+                <div>এডমিশনের জন্য যোগাযোগেরঃ</div>
+                <div style="text-align: right;">তামিম সিকদার ০১৩৩৯-১৭২১৫২<br>তামিম ইকবাল - ০১৭৯৪৩৭৭৬২০</div>
+            </div>
+        </div>
+
+        <div id="payment-section">
+            <h3 class="gold-text">পরবর্তী ধাপ: পেমেন্ট ফর্ম</h3>
+            <label style="display: block; margin-bottom: 10px;">পেমেন্টের মাধ্যম নির্বাচন করুন: *</label>
+            <select id="payment-method" onchange="togglePaymentDetails()">
+                <option value="">নির্বাচন করুন...</option>
+                <option value="offline">অফলাইন পেমেন্ট (ক্লাবে এসে পেমেন্ট)</option>
+                <option value="online">অনলাইন পেমেন্ট (বিকাশ / মোবাইল ব্যাংকিং)</option>
+            </select>
+            <div id="online-payment-details" class="payment-details hidden"><strong>অনলাইন পেমেন্ট নির্দেশিকা:</strong><br>দয়া করে উপরের যেকোনো নাম্বারে এডমিশন ফি <b>১৫০ টাকা</b> বিকাশ বা কল করে কনফার্ম করুন।</div>
+            <div id="offline-payment-details" class="payment-details hidden"><strong>অফলাইন পেমেন্ট নির্দেশিকা:</strong><br>আপনার আবেদনটি পেন্ডিং অবস্থায় থাকবে। ক্লাবে এসে সরাসরি পেমেন্ট করার পর অ্যাডমিন আপনার একাউন্ট অ্যাক্টিভ করে দিবেন।</div>
+            <button style="width: 100%; margin-top: 10px;" onclick="submitRegistration()">আবেদন করুন</button>
+        </div>
+    </div>
+
+    <!-- Pending Screen -->
+    <div id="pending-screen" class="hidden">
+        <div class="pending-box">
+            <h1 style="color: orange; font-size: 50px; margin: 0;">⏳</h1>
+            <h2 style="color: orange;">আবেদন পেন্ডিং রয়েছে</h2>
+            <p style="font-size: 16px; opacity: 0.8;">আপনার আবেদনটি সফলভাবে গৃহীত হয়েছে। পেমেন্ট সম্পন্ন করে অ্যাডমিনের সাথে যোগাযোগ করুন।</p>
+            <button onclick="userLogout()" style="margin-top: 20px;">হোমে ফিরে যান</button>
+        </div>
+    </div>
+
+    <!-- Blocked Screen -->
+    <div id="blocked-screen" class="hidden">
+        <div class="blocked-box">
+            <h1 style="color: #e74c3c; font-size: 50px; margin: 0;">❌</h1>
+            <h2 style="color: #e74c3c;">অ্যাকাউন্ট ব্লকড!</h2>
+            <p style="font-size: 16px; color: #fff; line-height: 1.6;">দুঃখিত, আপনার অ্যাকাউন্টটি ক্লাবের নিয়মভঙ্গের কারণে ব্লক করা হয়েছে।<br><br>দয়া করে অ্যাডমিনের সাথে যোগাযোগ করুন:<br><strong style="color:var(--accent-gold);">01339-172152 অথবা 01794-377620</strong></p>
+            <button onclick="userLogout()" style="margin-top: 20px; background: #333; color: white;">হোমে ফিরে যান</button>
+        </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="dashboard-section" class="hidden">
+        <div class="back-btn-container"><button onclick="userLogout()" style="background:#e74c3c;">← লগআউট করুন</button></div>
+        <div class="dashboard-banner"><h2>সাগরদিঘী ইউনাইটেড ক্লাব</h2></div>
+        
+        <div class="total-users-card">
+            <h3>মোট ভেরিফাইড সদস্য</h3>
+            <h1 id="total-users-count">০</h1>
+        </div>
+
+        <h3 class="gold-text">ক্লাবের আপডেট ও ইভেন্ট সমূহ</h3>
+        <div id="feed-container" class="feed-container">
+            <div style="text-align:center; padding: 20px; color:#aaa;">পোস্ট লোড হচ্ছে...</div>
+        </div>
+    </div>
+
+    <script>
+        // --- Firebase Config ---
+        const firebaseConfig = {
+            apiKey: "AIzaSyA4bn-JDfB0I5uFps29nQrWxbw35bewacU",
+            authDomain: "digital-products-8fe4b.firebaseapp.com",
+            databaseURL: "https://digital-products-8fe4b-default-rtdb.firebaseio.com",
+            projectId: "digital-products-8fe4b",
+            storageBucket: "digital-products-8fe4b.firebasestorage.app",
+            messagingSenderId: "882075953671",
+            appId: "1:882075953671:web:99b593af4108f0fd9098a2"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
+        // --- UI Logic ---
+        function toggleTheme() {
+            document.body.classList.toggle('light-mode');
+            document.getElementById('theme-toggle').innerHTML = document.body.classList.contains('light-mode') ? '🌙' : '☀️';
+        }
+
+        function showAlert(title, message, type) {
+            document.getElementById('alert-title').innerText = title;
+            document.getElementById('alert-message').innerText = message;
+            const alertBox = document.querySelector('.alert-box');
+            if (type === 'error') { document.getElementById('alert-icon').innerText = '❌'; alertBox.style.borderTop = '4px solid #ff4d4d'; document.getElementById('alert-title').style.color = '#ff4d4d'; } 
+            else if (type === 'success') { document.getElementById('alert-icon').innerText = '✅'; alertBox.style.borderTop = '4px solid var(--accent-gold)'; document.getElementById('alert-title').style.color = 'var(--accent-gold)'; }
+            document.getElementById('custom-alert-modal').classList.add('show');
+        }
+        function closeAlert() { document.getElementById('custom-alert-modal').classList.remove('show'); }
+
+        function showSection(sectionId) {
+            document.querySelectorAll('body > div').forEach(div => { if(!['custom-alert-modal', 'popup-notification'].includes(div.id)) div.classList.add('hidden'); });
+            document.getElementById(sectionId).classList.remove('hidden');
+            if(sectionId === 'login-section') { document.getElementById('login-id').value = ""; document.getElementById('user-name-display').classList.add('hidden'); }
+            window.scrollTo(0, 0);
+        }
+        function navigate(sectionId) { history.pushState({ page: sectionId }, null, "#" + sectionId); showSection(sectionId); }
+        window.onpopstate = function(event) { if(event.state && event.state.page) showSection(event.state.page); else showSection('welcome-section'); };
+
+        const clubName = "সাগরদিঘী ইউনাইটেড ক্লাব"; let i = 0;
+        function typeWriter() {
+            if (i < clubName.length) { document.getElementById("typewriter-text").innerHTML += clubName.charAt(i); i++; setTimeout(typeWriter, 120); } 
+            else { const subtext = document.getElementById("welcome-subtext"); subtext.classList.remove("hidden"); setTimeout(() => subtext.classList.add("show-welcome-sub"), 100); }
+        }
+
+        window.onload = () => {
+            history.replaceState({ page: 'welcome-section' }, null, "#welcome-section");
+            typeWriter(); 
+            loadGlobalData(); 
+
+            const savedUser = localStorage.getItem('loggedInUser');
+            if(savedUser) { checkUserStatus(savedUser, true); }
+        };
+
+        function loadImageUrl() {
+            const url = document.getElementById('image-url').value;
+            const imgPreview = document.getElementById('photo-preview');
+            const placeholder = document.getElementById('photo-placeholder');
+            if(url.trim() !== "") { imgPreview.src = url; imgPreview.style.display = 'block'; placeholder.style.display = 'none'; } 
+            else { imgPreview.style.display = 'none'; placeholder.style.display = 'block'; }
+        }
+
+        function togglePaymentDetails() {
+            const m = document.getElementById('payment-method').value;
+            document.getElementById('online-payment-details').classList.add('hidden');
+            document.getElementById('offline-payment-details').classList.add('hidden');
+            if (m === 'online') document.getElementById('online-payment-details').classList.remove('hidden');
+            else if (m === 'offline') document.getElementById('offline-payment-details').classList.remove('hidden');
+        }
+
+        function submitRegistration() {
+            const name = document.getElementById('reg-name').value.trim();
+            const fname = document.getElementById('reg-fname').value.trim();
+            const phone = document.getElementById('reg-phone').value.trim();
+            const method = document.getElementById('payment-method').value;
+            const photoUrl = document.getElementById('image-url').value;
+
+            if(!name || !fname || !phone) return showAlert('সতর্কতা', 'অনুগ্রহ করে ফর্মের আবশ্যক তথ্যগুলো সঠিকভাবে পূরণ করুন!', 'error'); 
+            if(!method) return showAlert('সতর্কতা', 'অনুগ্রহ করে পেমেন্টের মাধ্যম নির্বাচন করুন!', 'error'); 
+            
+            const userData = {
+                name: name, fname: fname, mname: document.getElementById('reg-mname').value.trim(),
+                phone: phone, address: document.getElementById('reg-address').value.trim(),
+                blood: document.getElementById('reg-blood').value.trim(), age: document.getElementById('reg-age').value.trim(),
+                paymentMethod: method, photoUrl: photoUrl, status: 'pending', warningCount: 0, timestamp: Date.now()
+            };
+
+            db.ref('users/' + phone).set(userData).then(() => {
+                showAlert('অভিনন্দন!', 'আপনার আবেদনটি সফলভাবে সাবমিট হয়েছে।', 'success');
+                localStorage.setItem('loggedInUser', phone);
+                setTimeout(() => { closeAlert(); navigate('pending-screen'); }, 3000);
+            }).catch(e => showAlert('এরর', 'সার্ভার সমস্যা: ' + e.message, 'error'));
+        }
+
+        document.getElementById('login-id').addEventListener('input', function() {
+            const id = this.value.trim();
+            const box = document.getElementById('user-name-display');
+            const statusLabel = document.getElementById('user-status-label');
+            
+            if(id.length >= 11) {
+                db.ref('users/' + id).once('value').then(snapshot => {
+                    if(snapshot.exists()) {
+                        const userData = snapshot.val();
+                        document.getElementById('detected-name').value = userData.name;
+                        
+                        if(userData.status === 'active') {
+                            statusLabel.innerHTML = '✅ ভেরিফাইড ইউজার:';
+                            statusLabel.style.color = '#2ecc71'; 
+                        } else if(userData.status === 'pending') {
+                            statusLabel.innerHTML = '⏳ স্ট্যাটাস: পেন্ডিং (অপেক্ষমান)';
+                            statusLabel.style.color = 'orange'; 
+                        } else if(userData.status === 'blocked') {
+                            statusLabel.innerHTML = '❌ স্ট্যাটাস: ব্লকড (Blocked)';
+                            statusLabel.style.color = '#e74c3c'; 
+                        } else {
+                            statusLabel.innerHTML = '✅ ইউজার পাওয়া গেছে:';
+                            statusLabel.style.color = 'var(--accent-gold)';
+                        }
+                        
+                        box.classList.remove('hidden');
+                    } else { box.classList.add('hidden'); }
+                });
+            } else { box.classList.add('hidden'); }
+        });
+
+        function handleLogin() {
+            const phone = document.getElementById('login-id').value.trim();
+            if(!phone) return showAlert('ভুল তথ্য', 'অনুগ্রহ করে মোবাইল নাম্বার দিন!', 'error'); 
+            checkUserStatus(phone, false);
+        }
+
+        function checkUserStatus(phone, isAutoLogin) {
+            db.ref('users/' + phone).once('value').then(snapshot => {
+                if(snapshot.exists()) {
+                    const user = snapshot.val();
+                    localStorage.setItem('loggedInUser', phone);
+
+                    if(user.status === 'blocked') {
+                        navigate('blocked-screen');
+                    } else if(user.status === 'pending') {
+                        navigate('pending-screen');
+                    } else if(user.status === 'active') {
+                        navigate('dashboard-section'); 
+                        if(!isAutoLogin) showPopupMsg(); 
+                    }
+                    
+                    if(user.warning && user.status !== 'blocked') {
+                        showAlert('ওয়ার্নিং মেসেজ', user.warning, 'error'); 
+                    }
+                } else {
+                    if(!isAutoLogin) showAlert('অ্যাক্সেস ডিনাইড', 'দুঃখিত! এই নাম্বারে কোনো একাউন্ট পাওয়া যায়নি।', 'error');
+                    else localStorage.removeItem('loggedInUser'); 
+                }
+            });
+        }
+
+        function userLogout() {
+            localStorage.removeItem('loggedInUser');
+            navigate('welcome-section');
+        }
+
+        function loadGlobalData() {
+            db.ref('settings/manualUserCount').on('value', snap => {
+                const manualCount = snap.val() || '০';
+                document.getElementById('total-users-count').innerText = manualCount;
+            });
+
+            db.ref('posts').orderByChild('timestamp').on('value', snap => {
+                const container = document.getElementById('feed-container');
+                container.innerHTML = '';
+                const posts = [];
+                snap.forEach(child => { posts.unshift(child.val()); }); 
+                
+                if(posts.length === 0) container.innerHTML = '<div style="text-align:center; color:#aaa;">কোনো পোস্ট নেই</div>';
+                
+                posts.forEach(post => {
+                    const d = new Date(post.timestamp).toLocaleString('bn-BD', { year:'numeric', month:'long', day:'numeric', hour:'numeric', minute:'numeric'});
+                    const imgHtml = post.image ? `<img src="${post.image}" class="post-image" style="display:block;">` : '';
+                    container.innerHTML += `
+                        <div class="post-card">
+                            <div class="post-header"><span>অ্যাডমিন প্যানেল</span><span>${d}</span></div>
+                            <div class="post-content">${post.text}</div>
+                            ${imgHtml}
+                        </div>`;
+                });
+            });
+        }
+
+        function showPopupMsg() {
+            db.ref('settings/popupMsg').once('value').then(snap => {
+                if(snap.exists() && snap.val() !== "") {
+                    const p = document.getElementById('popup-notification');
+                    p.innerText = snap.val(); p.style.top = '20px';
+                    setTimeout(() => { p.style.top = '-100px'; }, 10000);
+                }
+            });
+        }
+    </script>
+</body>
+</html>
